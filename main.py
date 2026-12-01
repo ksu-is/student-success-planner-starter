@@ -17,13 +17,34 @@ class StudentPlanner:
     def save_data(self):
         with open(self.data_file, 'w') as file:
             json.dump(self.tasks, file, indent=2)
-
     def add_task(self, title, deadline_str, description='', priority='Low'):
-        deadline = datetime.strptime(deadline_str, '%Y-%m-%d %H:%M')
-        task = {'title': title, 'deadline': deadline_str, 'description': description, 'priority': priority}
+        title = title.strip()
+        deadline_str = deadline_str.strip()
+
+        if not title:
+            print("Error: Task title cannot be empty.")
+            return False
+
+        try:
+            datetime.strptime(deadline_str, '%Y-%m-%d %H:%M')
+        except ValueError:
+            print("Error: Please enter the deadline in YYYY-MM-DD HH:MM format.")
+            return False
+
+        if priority not in ['Low', 'Medium', 'High']:
+            priority = 'Low'
+
+        task = {
+            'title': title,
+            'deadline': deadline_str,
+            'description': description.strip(),
+            'priority': priority
+        }
+
         self.tasks.append(task)
         self.save_data()
-
+        print(f"Task '{title}' added successfully.")
+        return True
     def list_tasks(self):
         if not self.tasks:
             print("No tasks found.")
@@ -114,11 +135,97 @@ if __name__ == "__main__":
 
         if choice == '1':
             title = input("Enter task title: ")
+
+            if not title.strip():
+                print("Error: Task title cannot be empty.")
+                continue
+
+            deadline = input("Enter task deadline (format: YYYY-MM-DD HH:MM): ")
+
+            try:
+                datetime.strptime(deadline, '%Y-%m-%d %H:%M')
+            except ValueError:
+                print("Error: Please enter the deadline in YYYY-MM-DD HH:MM format.")
+                continue
+
+            description = input("Enter task description (optional): ")
+            priority = input("Enter task priority (Low/Medium/High, default is Low): ").capitalize()
+            priority = priority if priority in ['Low', 'Medium', 'High'] else 'Low'
+
+            planner.add_task(title, deadline, description, priority)
+            planner.add_task(title, deadline, description, priority)
+
+        elif choice == '2':
+            planner.list_tasks()
+
+        elif choice == '3':
+            index = int(input("Enter the index of the task to remove: "))
+            planner.remove_task(index)
+
+        elif choice == '4':
+            days = int(input("Enter the number of days to look ahead: "))
+            planner.upcoming_tasks(days)
+
+        elif choice == '5':
+            planner.overdue_tasks()
+
+        elif choice == '6':
+            index = int(input("Enter the index of the task to edit: "))
+            title = input("Enter new task title (press Enter to keep the current title): ")
+            deadline = input("Enter new task deadline (press Enter to keep the current deadline): ")
+            description = input("Enter new task description (press Enter to keep the current description): ")
+            priority = input("Enter new task priority (Low/Medium/High, press Enter to keep the current priority): ").capitalize()
+            priority = priority if priority in ['Low', 'Medium', 'High'] else None
+            planner.edit_task(index, title, deadline, description, priority)
+
+        elif choice == '7':
+            planner.prioritize_tasks()
+
+        elif choice == '8':
+            keyword = input("Enter a keyword to search for in tasks: ")
+            planner.search_tasks(keyword)
+
+        elif choice == '9':
+            planner.save_data()
+            print("Data saved. Exiting Student Planner.")
+            break
+
+        elif choice == '10':
+            print("Exiting Student Planner without saving.")
+            break
+
+        else:
+            print("Invalid choice. Please enter a number between 1 and 10.")
+    planner = StudentPlanner()
+
+    while True:
+        print("\nStudent Planner Menu:")
+        print("1. Add Task")
+        print("2. List Tasks")
+        print("3. Remove Task")
+        print("4. Upcoming Tasks")
+        print("5. Overdue Tasks")
+        print("6. Edit Task")
+        print("7. Prioritize Tasks")
+        print("8. Search Tasks")
+        print("9. Save and Exit")
+        print("10. Exit without Saving")
+
+        choice = input("Enter your choice (1-10): ")
+
+        if choice == '1':
+            title = input("Enter task title: ")
+
+            if not title.strip():
+                print("Error: Task title cannot be empty.")
+                continue
+
             deadline = input("Enter task deadline (format: YYYY-MM-DD HH:MM): ")
             description = input("Enter task description (optional): ")
             priority = input("Enter task priority (Low/Medium/High, default is Low): ").capitalize()
             priority = priority if priority in ['Low', 'Medium', 'High'] else 'Low'
-            planner.add_task(title, deadline, description, priority)
+
+            planner.add_task(title, deadline, description, priority)  
         elif choice == '2':
             planner.list_tasks()
         elif choice == '3':
