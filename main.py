@@ -1,6 +1,7 @@
 
 import os
 import json
+import shutil
 from datetime import datetime, timedelta
 
 
@@ -10,15 +11,70 @@ class StudentPlanner:
         self.tasks = self.load_data()
 
     def load_data(self):
-        if os.path.exists(self.data_file):
-            with open(self.data_file, 'r') as file:
-                return json.load(file)
-        else:
+        if not os.path.exists(self.data_file):
+            print("No saved data found. Starting with an empty task list.")
+            return []
+
+        try:
+            with open(self.data_file, 'r', encoding='utf-8') as file:
+                content = file.read()
+
+                if not content.strip():
+                    print("The data file is empty. Starting with an empty task list.")
+                    return []
+
+                tasks = json.loads(content)
+
+                if not isinstance(tasks, list):
+                    print("Warning: The data file format is invalid.")
+                    return []
+
+                print(f"Successfully loaded {len(tasks)} task(s).")
+                return tasks
+
+        except json.JSONDecodeError:
+            print("Warning: The data file contains invalid JSON.")
+
+            backup_file = self.data_file + '.backup'
+
+            if os.path.exists(backup_file):
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                backup_file = self.data_file + f'.{timestamp}.backup'
+
+            try:
+                shutil.copy2(self.data_file, backup_file)
+                print(f"A backup of the damaged file was created: {backup_file}")
+            except OSError:
+                print("Could not create a backup of the damaged file.")
+
+            print("Starting with an empty task list.")
+            return []
+
+        except OSError as error:
+            print(f"Error loading data: {error}")
             return []
 
     def save_data(self):
-        with open(self.data_file, 'w') as file:
-            json.dump(self.tasks, file, indent=2)
+        temporary_file = self.data_file + '.tmp'
+
+        try:
+            with open(temporary_file, 'w', encoding='utf-8') as file:
+                json.dump(self.tasks, file, indent=4, ensure_ascii=False)
+
+            os.replace(temporary_file, self.data_file)
+            print("Data saved successfully.")
+            return True
+
+        except (OSError, TypeError) as error:
+            print(f"Error saving data: {error}")
+
+            if os.path.exists(temporary_file):
+                try:
+                    os.remove(temporary_file)
+                except OSError:
+                    pass
+
+            return False
 
     def add_task(self, title, deadline_str, description='', priority='Low'):
         title = title.strip()
