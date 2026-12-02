@@ -83,30 +83,52 @@ class StudentPlanner:
 
         upcoming = [
             task for task in self.tasks
-            if datetime.strptime(task['deadline'], '%Y-%m-%d %H:%M') <= deadline_limit
+            if now <= datetime.strptime(task['deadline'], '%Y-%m-%d %H:%M') <= deadline_limit
         ]
 
         if not upcoming:
             print(f"No upcoming tasks in the next {days} days.")
         else:
-            print(f"Upcoming tasks in the next {days} days:")
+            print(f"\nUpcoming tasks in the next {days} days:")
+
             for task in upcoming:
                 print(f"{task['title']} - Deadline: {task['deadline']} - Priority: {task['priority']} - Description: {task['description']}")
 
     def overdue_tasks(self):
         now = datetime.now()
 
-        overdue = [
-            task for task in self.tasks
-            if datetime.strptime(task['deadline'], '%Y-%m-%d %H:%M') < now
-        ]
+        overdue = []
+
+        for task in self.tasks:
+            deadline = datetime.strptime(
+                task['deadline'], '%Y-%m-%d %H:%M'
+            )
+
+            if deadline < now:
+                overdue.append((task, now - deadline))
 
         if not overdue:
-            print("No overdue tasks.")
+            print("\nNo overdue tasks. Great job staying on schedule!")
         else:
-            print("Overdue tasks:")
-            for task in overdue:
-                print(f"{task['title']} - Deadline: {task['deadline']} - Priority: {task['priority']} - Description: {task['description']}")
+            print("\n" + "=" * 45)
+            print("              OVERDUE TASKS")
+            print("=" * 45)
+
+            for idx, (task, overdue_time) in enumerate(overdue, start=1):
+                days_late = overdue_time.days
+                hours_late = overdue_time.seconds // 3600
+
+                print(f"\nOverdue Task #{idx}")
+                print("-" * 45)
+                print(f"Title:       {task['title']}")
+                print(f"Deadline:    {task['deadline']}")
+                print(f"Overdue by:  {days_late} days and {hours_late} hours")
+                print(f"Priority:    {task['priority']}")
+                print(f"Description: {task['description']}")
+                print("-" * 45)
+
+            print(f"\nTotal overdue tasks: {len(overdue)}")
+            print("=" * 45)
 
     def edit_task(self, index, title=None, deadline=None, description=None, priority=None):
         if not 1 <= index <= len(self.tasks):
@@ -161,6 +183,7 @@ class StudentPlanner:
 
         if matches:
             print(f"Tasks containing '{keyword}':")
+
             for match in matches:
                 print(f"{match['title']} - Deadline: {match['deadline']} - Priority: {match['priority']} - Description: {match['description']}")
         else:
