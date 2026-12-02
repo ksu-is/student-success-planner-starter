@@ -109,22 +109,39 @@ class StudentPlanner:
                 print(f"{task['title']} - Deadline: {task['deadline']} - Priority: {task['priority']} - Description: {task['description']}")
 
     def edit_task(self, index, title=None, deadline=None, description=None, priority=None):
-        if 1 <= index <= len(self.tasks):
-            task = self.tasks[index - 1]
-
-            if title:
-                task['title'] = title
-            if deadline:
-                task['deadline'] = deadline
-            if description:
-                task['description'] = description
-            if priority:
-                task['priority'] = priority
-
-            print(f"Task edited: {task['title']} - Deadline: {task['deadline']} - Priority: {task['priority']} - Description: {task['description']}")
-            self.save_data()
-        else:
+        if not 1 <= index <= len(self.tasks):
             print("Invalid task index.")
+            return False
+
+        task = self.tasks[index - 1]
+
+        if title is not None and title.strip():
+            task['title'] = title.strip()
+
+        if deadline is not None and deadline.strip():
+            try:
+                datetime.strptime(deadline.strip(), '%Y-%m-%d %H:%M')
+            except ValueError:
+                print("Error: Please enter the deadline in YYYY-MM-DD HH:MM format.")
+                return False
+
+            task['deadline'] = deadline.strip()
+
+        if description is not None and description.strip():
+            task['description'] = description.strip()
+
+        if priority is not None and priority.strip():
+            priority = priority.strip().capitalize()
+
+            if priority not in ['Low', 'Medium', 'High']:
+                print("Error: Priority must be Low, Medium, or High.")
+                return False
+
+            task['priority'] = priority
+
+        self.save_data()
+        print(f"Task updated successfully: {task['title']}")
+        return True
 
     def prioritize_tasks(self):
         self.tasks.sort(
@@ -193,23 +210,45 @@ if __name__ == "__main__":
             planner.list_tasks()
 
         elif choice == '3':
-            index = int(input("Enter the index of the task to remove: "))
-            planner.remove_task(index)
+            try:
+                index = int(input("Enter the index of the task to remove: "))
+                planner.remove_task(index)
+            except ValueError:
+                print("Please enter a valid task number.")
 
         elif choice == '4':
-            days = int(input("Enter the number of days to look ahead: "))
-            planner.upcoming_tasks(days)
+            try:
+                days = int(input("Enter the number of days to look ahead: "))
+                planner.upcoming_tasks(days)
+            except ValueError:
+                print("Please enter a valid number of days.")
 
         elif choice == '5':
             planner.overdue_tasks()
 
         elif choice == '6':
-            index = int(input("Enter the index of the task to edit: "))
-            title = input("Enter new task title (press Enter to keep the current title): ")
-            deadline = input("Enter new task deadline (press Enter to keep the current deadline): ")
-            description = input("Enter new task description (press Enter to keep the current description): ")
-            priority = input("Enter new task priority (Low/Medium/High, press Enter to keep the current priority): ").capitalize()
-            priority = priority if priority in ['Low', 'Medium', 'High'] else None
+            if not planner.tasks:
+                print("No tasks available to edit.")
+                continue
+
+            planner.list_tasks()
+
+            try:
+                index = int(input("\nEnter the number of the task to edit: "))
+            except ValueError:
+                print("Please enter a valid task number.")
+                continue
+
+            if not 1 <= index <= len(planner.tasks):
+                print("Invalid task number.")
+                continue
+
+            print("\nPress Enter to keep the current information.")
+
+            title = input("Enter new task title: ")
+            deadline = input("Enter new task deadline (YYYY-MM-DD HH:MM): ")
+            description = input("Enter new task description: ")
+            priority = input("Enter new task priority (Low/Medium/High): ")
 
             planner.edit_task(index, title, deadline, description, priority)
 
