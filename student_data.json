@@ -4,5 +4,11 @@
     "deadline": "2026-12-05 18:00",
     "description": "Complete Python coursework",
     "priority": "Low"
+  },
+  {
+    "title": "Python Assignment",
+    "deadline": "2026-12-05 18:00",
+    "description": "",
+    "priority": "High"
   }
 ]
