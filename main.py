@@ -29,6 +29,9 @@ class StudentPlanner:
                     print("Warning: The data file format is invalid.")
                     return []
 
+                for task in tasks:
+                    task.setdefault('course', 'Uncategorized')
+
                 print(f"Successfully loaded {len(tasks)} task(s).")
                 return tasks
 
@@ -76,9 +79,11 @@ class StudentPlanner:
 
             return False
 
-    def add_task(self, title, deadline_str, description='', priority='Low'):
+    def add_task(self, title, deadline_str, description='',
+                 priority='Low', course='Uncategorized'):
         title = title.strip()
         deadline_str = deadline_str.strip()
+        course = course.strip() or 'Uncategorized'
 
         if not title:
             print("Error: Task title cannot be empty.")
@@ -97,7 +102,8 @@ class StudentPlanner:
             'title': title,
             'deadline': deadline_str,
             'description': description.strip(),
-            'priority': priority
+            'priority': priority,
+            'course': course
         }
 
         self.tasks.append(task)
@@ -117,6 +123,7 @@ class StudentPlanner:
                 print(f"\nTask #{idx}")
                 print("-" * 35)
                 print(f"Title:       {task['title']}")
+                print(f"Course:      {task.get('course', 'Uncategorized')}")
                 print(f"Deadline:    {task['deadline']}")
                 print(f"Priority:    {task['priority']}")
                 print(f"Description: {task['description']}")
@@ -135,7 +142,6 @@ class StudentPlanner:
     def upcoming_tasks(self, days=7):
         now = datetime.now()
         deadline_limit = now + timedelta(days=days)
-
         upcoming = []
 
         for task in self.tasks:
@@ -153,7 +159,9 @@ class StudentPlanner:
 
             for task in upcoming:
                 print(
-                    f"{task['title']} - Deadline: {task['deadline']} "
+                    f"{task['title']} - Course: "
+                    f"{task.get('course', 'Uncategorized')} "
+                    f"- Deadline: {task['deadline']} "
                     f"- Priority: {task['priority']} "
                     f"- Description: {task['description']}"
                 )
@@ -184,6 +192,7 @@ class StudentPlanner:
                 print(f"\nOverdue Task #{idx}")
                 print("-" * 35)
                 print(f"Title:       {task['title']}")
+                print(f"Course:      {task.get('course', 'Uncategorized')}")
                 print(f"Deadline:    {task['deadline']}")
                 print(f"Overdue by:  {days_late} days and {hours_late} hours")
                 print(f"Priority:    {task['priority']}")
@@ -193,7 +202,7 @@ class StudentPlanner:
             print(f"Total overdue tasks: {len(overdue)}")
 
     def edit_task(self, index, title=None, deadline=None,
-                  description=None, priority=None):
+                  description=None, priority=None, course=None):
 
         if not 1 <= index <= len(self.tasks):
             print("Invalid task index.")
@@ -220,6 +229,9 @@ class StudentPlanner:
                 task['priority'] = priority
             else:
                 print("Invalid priority. Keeping the original priority.")
+
+        if course is not None and course.strip():
+            task['course'] = course.strip()
 
         self.save_data()
         print(f"Task updated successfully: {task['title']}")
@@ -248,15 +260,19 @@ class StudentPlanner:
         for idx, task in enumerate(self.tasks, start=1):
             print(
                 f"{idx}. {task['title']} - "
+                f"Course: {task.get('course', 'Uncategorized')} - "
                 f"Priority: {task['priority']} - "
                 f"Deadline: {task['deadline']}"
             )
 
     def search_tasks(self, keyword):
+        keyword = keyword.strip().lower()
+
         matches = [
             task for task in self.tasks
-            if keyword.lower() in task['title'].lower()
-            or keyword.lower() in task['description'].lower()
+            if keyword in task['title'].lower()
+            or keyword in task['description'].lower()
+            or keyword in task.get('course', 'Uncategorized').lower()
         ]
 
         if matches:
@@ -264,7 +280,9 @@ class StudentPlanner:
 
             for task in matches:
                 print(
-                    f"{task['title']} - Deadline: {task['deadline']} "
+                    f"{task['title']} - "
+                    f"Course: {task.get('course', 'Uncategorized')} "
+                    f"- Deadline: {task['deadline']} "
                     f"- Priority: {task['priority']} "
                     f"- Description: {task['description']}"
                 )
@@ -316,7 +334,13 @@ if __name__ == "__main__":
                 priority if priority in ['Low', 'Medium', 'High'] else 'Low'
             )
 
-            planner.add_task(title, deadline, description, priority)
+            course = input(
+                "Enter course name (example: BLAW, Python, English): "
+            )
+
+            planner.add_task(
+                title, deadline, description, priority, course
+            )
 
         elif choice == '2':
             planner.list_tasks()
@@ -363,8 +387,12 @@ if __name__ == "__main__":
                     priority if priority in ['Low', 'Medium', 'High'] else None
                 )
 
+                course = input(
+                    "Enter new course name (press Enter to keep the current course): "
+                )
+
                 planner.edit_task(
-                    index, title, deadline, description, priority
+                    index, title, deadline, description, priority, course
                 )
 
             except ValueError:
@@ -374,7 +402,9 @@ if __name__ == "__main__":
             planner.prioritize_tasks()
 
         elif choice == '8':
-            keyword = input("Enter a keyword to search for in tasks: ")
+            keyword = input(
+                "Enter a keyword to search by title, description, or course: "
+            )
             planner.search_tasks(keyword)
 
         elif choice == '9':

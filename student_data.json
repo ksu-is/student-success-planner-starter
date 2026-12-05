@@ -3,18 +3,21 @@
         "title": "Overdue Test",
         "deadline": "2026-11-25 10:00",
         "description": "Testing overdue assignments",
-        "priority": "High"
+        "priority": "High",
+        "course": "Uncategorized"
     },
     {
         "title": "Python Assignment",
         "deadline": "2026-12-05 18:00",
         "description": "",
-        "priority": "High"
+        "priority": "High",
+        "course": "Uncategorized"
     },
     {
         "title": "Updated Python Assignment",
         "deadline": "2026-12-05 18:00",
         "description": "Complete Python coursework",
-        "priority": "Low"
+        "priority": "Low",
+        "course": "Uncategorized"
     }
 ]
