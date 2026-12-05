@@ -40,3 +40,28 @@ Develop a Python application that helps students organize assignments, manage de
 
 ## Project Status
 Sprint 1 and Sprint 2 tasks have been completed. The six Sprint 2 code improvements have been committed and pushed to the GitHub repository.
+
+## Sprint 3: Course Categories
+
+**Status:** Completed
+
+**Team Member:** Shekinah Wamaru (Individual Project)
+
+### Completed Features
+
+- Added the ability to assign a course name to each task.
+- Updated the task list to display course categories.
+- Added the ability to edit course names.
+- Improved task searching to include course names.
+- Updated JSON data storage to save course information.
+- Maintained compatibility with existing tasks that do not have a course assigned.
+
+### Testing and Progress
+
+- Tested adding tasks with course names.
+- Tested displaying course names in the task list.
+- Tested searching for tasks by course.
+- Tested editing course names.
+- Confirmed course information remains saved after restarting the application.
+- Removed the temporary test assignment.
+- Committed and pushed Sprint 3 code to GitHub.
